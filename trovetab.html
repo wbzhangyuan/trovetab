@@ -1,0 +1,3463 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>TroveTab · 新标签页</title>
+<style>
+  /* ====== Design Tokens ====== */
+  :root {
+    /* 色板：现代极简，中性背景 + 单色言价点缀 */
+    --brand: #4F46E5;
+    --brand-rgb: 79, 70, 229;
+    --brand-hover: #4338CA;
+    --brand-soft: rgba(79, 70, 229, 0.10);
+
+    --danger: #DC2626;
+    --danger-soft: rgba(220, 38, 38, 0.08);
+    --warning: #D97706;
+    --success: #059669;
+
+    /* 文本 */
+    --fg-primary: #0F172A;
+    --fg-secondary: #475569;
+    --fg-tertiary: #64748B;
+    --fg-on-brand: #FFFFFF;
+
+    /* 背景 */
+    --bg-page: #F8FAFC;
+    --bg-card: #FFFFFF;
+    --bg-card-hover: #F1F5F9;
+    --bg-muted: #F1F5F9;
+
+    /* 边框 / 分割 */
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --divider: rgba(15, 23, 42, 0.06);
+
+    /* 阴影 */
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+    --shadow-pop: 0 12px 32px rgba(15, 23, 42, 0.12);
+
+    /* 圆角 */
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 9999px;
+
+    /* 间距 */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+    --sp-10: 40px;
+    --sp-12: 48px;
+
+    /* 布局：内容栈道最大宽与左右内边距 */
+    --container-max: 1680px;
+    --container-pad-x: var(--sp-8);
+
+    /* 字号 */
+    --fs-xs: 12px;
+    --fs-sm: 13px;
+    --fs-base: 14px;
+    --fs-md: 15px;
+    --fs-lg: 17px;
+    --fs-xl: 22px;
+    --fs-2xl: 28px;
+
+    /* 字体 */
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Consolas, monospace;
+
+    /* 节奏 */
+    --transition: 160ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* 侧边栏 / 玻璃 */
+    --rail-w: 72px;
+    --rail-expanded-w: 180px;
+    --rail-radius: 28px;
+    --rail-glass-bg: rgba(255, 255, 255, 0.42);
+    --rail-surface-rgb: 255, 255, 255;
+    --rail-glass-border: rgba(255, 255, 255, 0.55);
+    --rail-glass-shadow: 0 20px 40px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08);
+    --rail-item-fg: rgba(15, 23, 42, 0.78);
+    --rail-item-fg-hover: #0F172A;
+    --rail-item-active-bg: rgba(99, 102, 241, 0.22);
+    --rail-item-active-fg: #312E81;
+    --rail-divider: rgba(15, 23, 42, 0.12);
+
+    /* 背景壁纸（清晨山景 SVG，无外链） */
+    --bg-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%23B7D4F2'/><stop offset='55%' stop-color='%23DCE8F5'/><stop offset='100%' stop-color='%23F4F1EA'/></linearGradient><linearGradient id='m1' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%2367839E'/><stop offset='100%' stop-color='%23A8B8CC'/></linearGradient><linearGradient id='m2' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%234E6A88'/><stop offset='100%' stop-color='%2380A0BB'/></linearGradient><linearGradient id='m3' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%23304E6F'/><stop offset='100%' stop-color='%235577A0'/></linearGradient></defs><rect width='1600' height='1000' fill='url(%23sky)'/><ellipse cx='1280' cy='220' rx='110' ry='110' fill='%23FFF1D9' opacity='0.7'/><path d='M0 720 L180 600 L320 660 L500 540 L720 640 L900 560 L1100 660 L1300 580 L1500 660 L1600 600 L1600 1000 L0 1000 Z' fill='url(%23m1)'/><path d='M0 800 L160 700 L340 760 L520 660 L700 740 L900 680 L1080 760 L1260 700 L1440 760 L1600 720 L1600 1000 L0 1000 Z' fill='url(%23m2)' opacity='0.85'/><path d='M0 880 L200 800 L380 850 L580 780 L760 840 L960 800 L1160 850 L1360 800 L1540 850 L1600 830 L1600 1000 L0 1000 Z' fill='url(%23m3)' opacity='0.85'/></svg>");
+    --wallpaper-overlay: rgba(11, 17, 32, 0.58);
+  }
+
+  /* 主界面固定暗色；弹层沿用所选主题。 */
+  body[data-theme="dark"], .app {
+    --fg-primary: #F1F5F9;
+    --fg-secondary: #94A3B8;
+    --fg-tertiary: #94A3B8;
+
+    --bg-page: #0B1120;
+    --bg-card: #131B2C;
+    --bg-card-hover: #1A2438;
+    --bg-muted: #1A2438;
+
+    --border: #1E293B;
+    --border-strong: #334155;
+    --divider: rgba(255, 255, 255, 0.06);
+
+    --brand: #818CF8;
+    --brand-rgb: 129, 140, 248;
+    --brand-hover: #A5B4FC;
+    --brand-soft: rgba(129, 140, 248, 0.14);
+
+    --danger: #F87171;
+    --danger-soft: rgba(248, 113, 113, 0.12);
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
+    --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.6);
+
+    /* 侧边栏（暗色） */
+    --rail-glass-bg: rgba(11, 17, 32, 0.55);
+    --rail-surface-rgb: 11, 17, 32;
+    --rail-glass-border: rgba(255, 255, 255, 0.10);
+    --rail-glass-shadow: 0 24px 48px rgba(0, 0, 0, 0.55), 0 6px 16px rgba(0, 0, 0, 0.35);
+    --rail-item-fg: rgba(241, 245, 249, 0.78);
+    --rail-item-fg-hover: #F8FAFC;
+    --rail-item-active-bg: rgba(129, 140, 248, 0.28);
+    --rail-item-active-fg: #E0E7FF;
+    --rail-divider: rgba(255, 255, 255, 0.10);
+
+    --wallpaper-overlay: rgba(11, 17, 32, 0.58);
+  }
+
+  /* Keep the saved accent colour shared with settings. */
+  .app {
+    --brand: inherit;
+    --brand-rgb: inherit;
+    --brand-hover: inherit;
+    --brand-soft: inherit;
+    color: var(--fg-primary);
+  }
+
+  /* ====== 全局 ====== */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html.has-open-modal,
+  html.has-open-modal body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--fs-base);
+    color: var(--fg-primary);
+    background: #0B1120;
+    background-image:
+      linear-gradient(var(--wallpaper-overlay), var(--wallpaper-overlay)),
+      var(--bg-image);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "tnum", "ss01", "cv02";
+    min-height: 100vh;
+  }
+
+  /* ====== 应用骨架：侧边栏 + 工作区 ====== */
+  .app {
+    display: flex;
+    align-items: stretch;
+    min-height: 100vh;
+    gap: var(--sp-4);
+    padding: var(--sp-8) var(--sp-8) var(--sp-8) calc(var(--sp-8) + var(--rail-w) + var(--sp-6));
+  }
+  body[data-rail-layout="expanded"] .app {
+    padding-left: calc(var(--sp-8) + var(--rail-expanded-w) + var(--sp-6));
+  }
+  .workspace {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  /* ====== 侧边栏（液态玻璃） ====== */
+  .rail {
+    width: var(--rail-w);
+    flex: 0 0 var(--rail-w);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--sp-4) 0;
+    gap: var(--sp-2);
+    border-radius: var(--rail-radius);
+    background: rgba(var(--rail-surface-rgb), var(--bt-sidebar-bg-opacity, 0.42));
+    border: 1px solid var(--rail-glass-border);
+    box-shadow: var(--rail-glass-shadow);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    position: fixed;
+    left: var(--sp-8);
+    z-index: 100;
+    top: 50%;
+    transform: translateY(-50%);
+    max-height: calc(100vh - var(--sp-4) * 2);
+    overflow: hidden;
+  }
+  .rail-avatar {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: var(--sp-1);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    background: linear-gradient(135deg, #6B7E9F, #2E4565);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 16px;
+    position: relative;
+  }
+  .rail-avatar::after {
+    /* 小山头点缀，呼应壁纸 */
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 30% 35%, rgba(255,255,255,0.4) 0 18%, transparent 19%),
+      linear-gradient(135deg, #B7CFEA 0%, #6B85AB 60%, #2E4565 100%);
+    border-radius: inherit;
+  }
+  .rail-divider {
+    width: 60%;
+    height: 1px;
+    background: var(--rail-divider);
+    margin: var(--sp-2) 0;
+  }
+  .rail-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    align-items: center;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    width: 100%;
+    padding: 0;
+    /* 隐藏滚动条且不保留右侧 gutter */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .rail-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  body[data-rail-layout="expanded"] .rail-list {
+    align-items: stretch;
+    gap: var(--sp-1);
+  }
+  .rail-item {
+    position: relative;
+    display: block;
+    width: 60px;
+    min-height: 68px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 0;
+    border-radius: 14px;
+    color: var(--rail-item-fg);
+    transition: background var(--transition), color var(--transition), transform var(--transition);
+    cursor: pointer;
+  }
+  body[data-rail-layout="expanded"] .rail-item {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--sp-3);
+    border-radius: 13px;
+  }
+  .rail-item:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--rail-item-fg-hover);
+  }
+  .app .rail-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .rail-item.is-active {
+    background: transparent;
+    color: var(--brand);
+  }
+  body[data-rail-layout="expanded"] .rail-item.is-active::before {
+    content: "";
+    position: absolute;
+    left: -14px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--brand);
+  }
+  .app .rail-item.is-active {
+    background: transparent;
+  }
+  .rail-item .ri-icon {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px; height: 28px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.45);
+  }
+  body[data-rail-layout="expanded"] .rail-item .ri-icon {
+    position: static;
+    transform: none;
+    flex: 0 0 28px;
+  }
+  .rail-item .ri-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+  .app .rail-item .ri-icon {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .rail-item.is-active .ri-icon {
+    background: var(--brand);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.3);
+  }
+  .app .rail-item.is-active .ri-icon {
+    background: var(--brand);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(99, 102, 241, 0.38);
+  }
+  .rail-item .ri-label {
+    position: absolute;
+    top: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    max-width: 60px;
+    min-height: 28px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  body[data-rail-layout="expanded"] .rail-item .ri-label {
+    position: static;
+    transform: none;
+    width: auto;
+    max-width: none;
+    min-height: 0;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: normal;
+  }
+  .rail-add {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    border: 1.5px dashed var(--rail-divider);
+    color: var(--rail-item-fg);
+    display: flex; align-items: center; justify-content: center;
+    margin-top: var(--sp-2);
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+  }
+  .rail-add:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--rail-item-fg-hover);
+    border-color: var(--brand);
+  }
+  .app .rail-add:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  body[data-rail-layout="expanded"] .rail-add {
+    align-self: center;
+    margin-top: auto;
+  }
+
+  /* ====== 文件夹抽屉 ====== */
+  .drawer-mask {
+    position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 400;
+  }
+  .drawer-mask.is-open { display: flex; }
+  .drawer {
+    width: min(520px, calc(100vw - 32px));
+    max-height: calc(100vh - 80px);
+    background: var(--bg-card);
+    border-radius: 18px;
+    box-shadow: var(--shadow-pop);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .drawer-head {
+    padding: var(--sp-5) var(--sp-5) var(--sp-3);
+    display: flex; align-items: center; gap: var(--sp-3);
+  }
+  .drawer-head h3 {
+    margin: 0; font-size: var(--fs-lg); font-weight: 600; color: var(--fg-primary);
+    flex: 1;
+  }
+  .drawer-head .drawer-close,
+  .drawer-head .drawer-back {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    color: var(--fg-tertiary);
+    display: flex; align-items: center; justify-content: center;
+    transition: background var(--transition), color var(--transition);
+  }
+  .drawer-head .drawer-close:hover,
+  .drawer-head .drawer-back:hover { background: var(--bg-muted); color: var(--fg-primary); }
+  .drawer-head .drawer-back[hidden] { display: none; }
+  .drawer-desc {
+    padding: 0 var(--sp-5);
+    color: var(--fg-secondary);
+    font-size: var(--fs-sm);
+    margin-bottom: var(--sp-3);
+  }
+  .drawer-list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--sp-5) var(--sp-5);
+    display: flex; flex-direction: column; gap: var(--sp-1);
+  }
+  .drawer-subhead {
+    padding: var(--sp-3) var(--sp-3) var(--sp-1);
+    display: flex; align-items: baseline; gap: 8px;
+    font-size: var(--fs-sm);
+    color: var(--fg-secondary);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    position: sticky;
+    top: 0;
+    background: var(--bg-card);
+    z-index: 1;
+  }
+  .drawer-subhead .dh-count {
+    color: var(--fg-secondary);
+    font-weight: 600;
+  }
+  .drawer-bulk-row {
+    margin: 0 var(--sp-5) var(--sp-3);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    border-radius: 12px;
+    background: var(--bg-muted);
+    cursor: pointer;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .drawer-bulk-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: var(--sp-2);
+  }
+  .drawer-bulk-title {
+    font-size: var(--fs-base);
+    font-weight: 600;
+    color: var(--fg-primary);
+  }
+  .drawer-bulk-desc {
+    margin-top: 2px;
+    font-size: var(--fs-xs);
+    color: var(--fg-tertiary);
+  }
+  .drawer-bulk-toggle,
+  .drawer-row .dr-toggle {
+    position: relative;
+    width: 36px; height: 22px;
+    border-radius: 999px;
+    background: var(--border);
+    transition: background var(--transition);
+    flex-shrink: 0;
+  }
+  .drawer-bulk-toggle::after,
+  .drawer-row .dr-toggle::after {
+    content: "";
+    position: absolute;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    top: 3px; left: 3px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.25);
+    transition: transform var(--transition);
+  }
+  .drawer-bulk-row[data-on="true"] .drawer-bulk-toggle,
+  .drawer-row[data-on="true"] .dr-toggle { background: var(--brand); }
+  .drawer-bulk-row[data-on="true"] .drawer-bulk-toggle::after,
+  .drawer-row[data-on="true"] .dr-toggle::after { transform: translateX(14px); }
+  .drawer-row {
+    display: flex; align-items: center; gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-3);
+    border-radius: 10px;
+    transition: background var(--transition);
+    cursor: pointer;
+  }
+  .drawer-row:hover { background: var(--bg-muted); }
+  .drawer-row .dr-tree {
+    --depth: 0;
+    position: relative;
+    align-self: stretch;
+    flex-shrink: 0;
+    width: calc(20px + var(--depth) * 22px);
+    min-height: 44px;
+    color: var(--fg-tertiary);
+  }
+  .drawer-row .dr-tree::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--depth) * 22px + 9px);
+    top: calc(var(--sp-3) * -1);
+    bottom: calc(var(--sp-3) * -1);
+    border-left: 1.5px solid var(--border);
+  }
+  .drawer-row .dr-tree::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--depth) * 22px + 9px);
+    top: 50%;
+    width: 18px;
+    border-top: 1.5px solid var(--border);
+  }
+  .drawer-row .dr-expand {
+    position: absolute;
+    left: calc(var(--depth) * 22px);
+    top: 50%;
+    z-index: 1;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--fg-secondary);
+    transform: translateY(-50%);
+  }
+  .drawer-row .dr-expand svg {
+    width: 12px;
+    height: 12px;
+    transition: transform var(--transition);
+  }
+  .drawer-row[data-expanded="true"] .dr-expand svg { transform: rotate(90deg); }
+  .drawer-row .dr-expand.is-empty {
+    border-color: transparent;
+    background: transparent;
+    pointer-events: none;
+  }
+  .drawer-row .dr-folder-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--bg-muted);
+    color: var(--fg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .drawer-row[data-depth="0"] .dr-folder-icon {
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .drawer-row .dr-folder-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  .drawer-row .dr-info { flex: 1; min-width: 0; }
+  .drawer-row .dr-name { font-size: var(--fs-base); color: var(--fg-primary); }
+  .drawer-row .dr-meta { font-size: var(--fs-xs); color: var(--fg-tertiary); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+  .drawer-row .dr-path {
+    color: var(--fg-tertiary);
+    opacity: 0.85;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 1;
+  }
+  .drawer-foot {
+    border-top: 1px solid var(--border);
+    padding: var(--sp-3) var(--sp-5);
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--fg-tertiary);
+    font-size: var(--fs-xs);
+  }
+  .drawer-foot .btn-primary,
+  .confirm-actions .btn-primary {
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: var(--brand);
+    color: #fff;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+  .folder-drawer {
+    width: min(660px, calc(100vw - 32px));
+    max-height: min(900px, calc(100vh - 32px));
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.96);
+  }
+  body[data-theme="dark"] .folder-drawer {
+    background: rgba(15, 23, 42, 0.96);
+  }
+  .folder-drawer .drawer-head {
+    padding: 30px 32px 14px;
+  }
+  .folder-drawer .drawer-head h3 {
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .folder-drawer .drawer-head .drawer-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-muted);
+  }
+  .folder-drawer .drawer-desc {
+    padding: 0 32px 20px;
+    margin: 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--fg-secondary);
+    font-size: var(--fs-sm);
+  }
+  .drawer-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    padding: 18px 32px 12px;
+  }
+  .drawer-top-counter {
+    color: var(--fg-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+  .drawer-default-state { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,210px); align-items:center; gap:8px 16px; padding:0 32px 16px; }
+  .drawer-default-state label { min-width:0; font-weight:600; color:var(--fg-primary); }
+  .drawer-default-state p { grid-column:1/-1; margin:0; font-size:12px; line-height:1.5; color:var(--fg-secondary); }
+  .drawer-default-state .drawer-default-status { color:var(--danger); }
+  .drawer-default-status:empty { display:none; }
+  @media (max-width:600px) {
+    .drawer-default-state { grid-template-columns:minmax(0,1fr); padding:0 20px 16px; }
+  }
+  .drawer-top-counter .dh-count {
+    color: var(--brand);
+    font-weight: 800;
+  }
+  .folder-drawer .drawer-bulk-row {
+    margin: 0;
+    padding: 0;
+    gap: var(--sp-3);
+    border-radius: 0;
+    background: transparent;
+  }
+  .folder-drawer .drawer-bulk-info {
+    flex: initial;
+  }
+  .folder-drawer .drawer-bulk-title {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .folder-drawer .drawer-bulk-desc {
+    display: none;
+  }
+  .folder-drawer .drawer-bulk-toggle,
+  .folder-drawer .drawer-row .dr-toggle {
+    width: 40px;
+    height: 24px;
+    background: #cbd5e1;
+  }
+  .folder-drawer .drawer-bulk-row[data-on="true"] .drawer-bulk-toggle,
+  .folder-drawer .drawer-row[data-on="true"] .dr-toggle,
+  .folder-drawer .drawer-row .dr-toggle.is-on {
+    background: var(--brand);
+  }
+  body[data-theme="dark"] .folder-drawer .drawer-bulk-toggle,
+  body[data-theme="dark"] .folder-drawer .drawer-row .dr-toggle {
+    background: #475569;
+  }
+  body[data-theme="dark"] .folder-drawer .drawer-bulk-row[data-on="true"] .drawer-bulk-toggle,
+  body[data-theme="dark"] .folder-drawer .drawer-row[data-on="true"] .dr-toggle,
+  body[data-theme="dark"] .folder-drawer .drawer-row .dr-toggle.is-on {
+    background: var(--brand);
+  }
+  .folder-drawer .drawer-bulk-toggle::after,
+  .folder-drawer .drawer-row .dr-toggle::after {
+    width: 18px;
+    height: 18px;
+  }
+  .folder-drawer .drawer-bulk-row[data-on="true"] .drawer-bulk-toggle::after,
+  .folder-drawer .drawer-row[data-on="true"] .dr-toggle::after,
+  .folder-drawer .drawer-row .dr-toggle.is-on::after {
+    transform: translateX(16px);
+  }
+  .folder-drawer .drawer-list {
+    padding: 0 32px 16px;
+    gap: 8px;
+  }
+  .folder-drawer .drawer-row {
+    position: relative;
+    display: block;
+    min-height: 76px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  body[data-theme="dark"] .folder-drawer .drawer-row {
+    background: transparent;
+  }
+  .folder-drawer .drawer-row:hover {
+    background: transparent;
+  }
+  .folder-drawer .drawer-row .dr-card {
+    min-height: 72px;
+    margin-left: calc(40px + var(--depth) * 38px);
+    padding: 10px 18px 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.74);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    transition: background var(--transition), border-color var(--transition);
+  }
+  body[data-theme="dark"] .folder-drawer .drawer-row .dr-card {
+    background: rgba(15, 23, 42, 0.52);
+  }
+  .folder-drawer .drawer-row .dr-card:hover {
+    background: var(--bg-muted);
+  }
+  .folder-drawer .drawer-row .dr-tree {
+    position: absolute;
+    left: 0;
+    top: -8px;
+    bottom: -8px;
+    width: calc(40px + var(--depth) * 38px);
+    min-height: 0;
+  }
+  .folder-drawer .drawer-row .dr-tree::before {
+    left: calc(var(--depth) * 38px + 19px);
+    top: 0;
+    bottom: 0;
+    border-left-color: #d6deea;
+  }
+  .folder-drawer .drawer-row .dr-tree::after {
+    left: calc(var(--depth) * 38px + 19px);
+    top: 50%;
+    width: 28px;
+    border-top-color: #d6deea;
+  }
+  .folder-drawer .drawer-row .dr-expand {
+    left: calc(var(--depth) * 38px + 6px);
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--bg-card);
+  }
+  .folder-drawer .drawer-row .dr-expand.is-empty {
+    display: none;
+  }
+  .folder-drawer .drawer-row .dr-dot {
+    position: absolute;
+    left: calc(var(--depth) * 38px + 16px);
+    top: 50%;
+    z-index: 1;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #aeb9c8;
+    transform: translateY(-50%);
+  }
+  .folder-drawer .drawer-row .dr-name {
+    font-size: var(--fs-base);
+    font-weight: 700;
+  }
+  .folder-drawer .drawer-row .dr-meta {
+    margin-top: 5px;
+  }
+  .folder-drawer .drawer-row .dr-path {
+    max-width: 300px;
+  }
+  .folder-drawer .drawer-foot {
+    min-height: 82px;
+    padding: 0 32px;
+    background: rgba(255, 255, 255, 0.86);
+  }
+  body[data-theme="dark"] .folder-drawer .drawer-foot {
+    background: rgba(15, 23, 42, 0.86);
+  }
+  .folder-drawer .drawer-foot .btn-primary {
+    min-width: 104px;
+    height: 48px;
+    border-radius: 10px;
+    font-size: var(--fs-base);
+  }
+  .drawer-foot .btn-secondary,
+  .confirm-actions .btn-secondary {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--fg-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+  .drawer-foot .btn-secondary:hover,
+  .confirm-actions .btn-secondary:hover {
+    background: var(--bg-muted);
+    color: var(--fg-primary);
+  }
+  .confirm-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 420;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-5);
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+  .confirm-mask.is-open { display: flex; }
+  .confirm-dialog {
+    width: min(420px, calc(100vw - 40px));
+    padding: var(--sp-6);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg-card);
+    box-shadow: var(--shadow-pop);
+  }
+  .confirm-title {
+    margin: 0 0 var(--sp-3);
+    color: var(--fg-primary);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+  }
+  .confirm-message {
+    margin: 0;
+    color: var(--fg-secondary);
+    font-size: var(--fs-sm);
+    line-height: 1.7;
+  }
+  .confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--sp-3);
+    margin-top: var(--sp-6);
+  }
+  .settings-foot {
+    justify-content: flex-end;
+    gap: var(--sp-2);
+  }
+  /* ====== 空状态 ====== */
+  .empty-state {
+    margin: var(--sp-12) auto;
+    max-width: 360px;
+    text-align: center;
+    color: var(--fg-secondary);
+  }
+  .empty-state[hidden] { display: none; }
+  .empty-state .empty-icon {
+    width: 64px; height: 64px;
+    margin: 0 auto var(--sp-3);
+    border-radius: 16px;
+    background: var(--bg-muted);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--fg-tertiary);
+  }
+  .empty-state .empty-title {
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--fg-primary);
+    margin: 0 0 var(--sp-1);
+  }
+  .empty-state .empty-desc {
+    font-size: var(--fs-sm);
+    margin: 0;
+  }
+
+  ::selection { background: var(--brand-soft); color: var(--fg-primary); }
+
+  a { color: inherit; text-decoration: none; }
+
+  button {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  /* ====== 顶部条 ====== */
+  .topbar {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+  }
+
+  /* 搜索与页面操作合并为一体化工具条 */
+  .topbar-glass {
+    position: relative;
+    z-index: 220;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, var(--bt-search-bg-opacity, 1));
+    border: 1px solid rgba(255, 255, 255, 0.70);
+    box-shadow: none;
+    backdrop-filter: blur(var(--bt-card-bg-blur, 18px)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--bt-card-bg-blur, 18px)) saturate(160%);
+    border-radius: var(--bt-search-radius, 16px);
+    width: min(var(--bt-search-width, 1240px), calc(100% - var(--bt-search-x, 32px)));
+    max-width: calc(100% - var(--bt-search-x, 32px));
+    min-height: var(--bt-search-height, 56px);
+    margin: var(--bt-search-y, 38px) 0 0 var(--bt-search-x, 32px);
+    padding: 0 var(--sp-3) 0 var(--sp-5);
+  }
+  .app .topbar-glass {
+    background: rgba(15, 23, 42, var(--bt-search-bg-opacity, 1));
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  .topbar-glass:focus-within {
+    border-color: var(--brand);
+    box-shadow: none;
+  }
+.top-actions {
+  position: relative;
+  z-index: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+    gap: var(--sp-1);
+  flex: 0 0 auto;
+  margin-left: var(--sp-4);
+  padding-left: var(--sp-4);
+}
+.top-actions::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  width: 1px;
+  height: 60%;
+  background: rgba(71, 85, 105, 0.20);
+}
+.app .top-actions::before { background: rgba(255, 255, 255, 0.12); }
+
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-weight: 600;
+    font-size: var(--fs-md);
+    color: var(--fg-primary);
+  }
+  .brand-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #6366F1, #4F46E5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+  }
+  .brand-name { letter-spacing: 0.2px; }
+  .brand-divider {
+    width: 1px; height: 16px; background: var(--border-strong); opacity: 0.6;
+    margin: 0 var(--sp-2);
+  }
+  .brand-tagline {
+    font-size: var(--fs-sm);
+    color: var(--fg-tertiary);
+    font-weight: 400;
+  }
+
+  .top-spacer { flex: 1; }
+
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: auto;
+    min-width: 0;
+    height: max(40px, calc(var(--bt-search-height, 56px) - 20px));
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius);
+  }
+  .search input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    min-width: 0;
+    font-size: var(--fs-lg);
+    background: transparent;
+    color: var(--fg-primary);
+  }
+  .search input::placeholder { color: var(--fg-tertiary); }
+  .search .search-icon {
+    color: var(--fg-tertiary);
+    background: transparent;
+    width: 34px;
+    height: 34px;
+    border-radius: 0;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .search .search-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .icon-btn {
+    width: 48px; height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    color: var(--fg-secondary);
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    transition: background var(--transition), color var(--transition);
+  }
+  .app .icon-btn {
+    background: transparent;
+  }
+  .icon-btn:hover { background: var(--bg-muted); color: var(--fg-primary); }
+  .app .icon-btn:hover { background: rgba(30, 41, 59, 0.72); }
+
+  .back-to-top {
+    position: fixed;
+    right: calc(var(--sp-8) - 2px);
+    bottom: var(--sp-8);
+    z-index: 310;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--rail-glass-border);
+    border-radius: 14px;
+    color: var(--fg-secondary);
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: opacity 200ms ease-out, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 200ms;
+  }
+  .back-to-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .back-to-top:hover {
+    color: var(--brand);
+    background: rgba(255, 255, 255, 0.96);
+  }
+  .back-to-top:focus-visible {
+    outline: 3px solid var(--brand-soft);
+    outline-offset: 3px;
+  }
+  .back-to-top { background: rgba(15, 23, 42, 0.72); color: #F1F5F9; border-color: rgba(255, 255, 255, 0.10); }
+  .back-to-top:hover { background: rgba(30, 41, 59, 0.86); }
+
+  .context-menu {
+    position: fixed;
+    z-index: 500;
+    min-width: 148px;
+    max-width: calc(100vw - 16px);
+    padding: var(--sp-2);
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-pop);
+  }
+  .context-menu[hidden] { display: none; }
+  #contextMenuOpenAll { height:auto; min-height:36px; padding-block:8px; }
+  #contextMenuOpenAll svg { flex-shrink:0; }
+  @media (max-width:768px), (pointer:coarse) {
+    #contextMenuOpenAll { min-height:44px; }
+  }
+  .context-menu-item:disabled { opacity:.5; cursor:default; }
+  .context-menu-item:disabled:hover { background:transparent; }
+  .context-menu-item {
+    width: 100%;
+    height: 36px;
+    padding: 0 var(--sp-3);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    color: var(--fg-primary);
+    font-size: var(--fs-sm);
+    text-align: left;
+  }
+  .context-menu-item:hover {
+    background: var(--bg-muted);
+  }
+
+  /* ====== 主区 ====== */
+  .container {
+    flex: 1;
+    margin: 0;
+    padding: calc(var(--bt-list-margin-top, 8px) + var(--sp-5)) var(--bt-list-margin-right, 12px) var(--sp-12) var(--bt-list-margin-left, 32px);
+    overflow-y: auto;
+  }
+
+  /* ====== 底部隐私提示（紧凑单行） ====== */
+  .privacy-toast {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0;
+    color: var(--fg-primary);
+    font-size: var(--fs-xs);
+    line-height: 1;
+    white-space: nowrap;
+    transition: opacity var(--transition);
+    margin-top: var(--sp-2);
+  }
+  .privacy-toast span { opacity: 1; }
+
+  /* ====== 设置面板 ====== */
+  .settings-section { display: flex; flex-direction: column; gap: var(--sp-3); }
+  .settings-view { display: flex; flex-direction: column; gap: var(--sp-4); }
+  .settings-view[hidden] { display: none; }
+  .settings-drawer {
+    width: min(920px, calc(100vw - 32px));
+    max-height: min(760px, calc(100vh - 40px));
+  }
+  .settings-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: 520px;
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+  }
+  .settings-sidebar {
+    border-right: 1px solid var(--border);
+    padding: var(--sp-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+  .settings-sidebar .settings-nav-row {
+    min-height: 52px;
+  }
+  .settings-sidebar .settings-nav-desc {
+    display: none !important;
+  }
+  .settings-content {
+    padding: var(--sp-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .settings-label {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--fg-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .settings-about {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  .settings-about .sa-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6366F1, #4F46E5);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 15px;
+    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+  }
+  .settings-about .sa-body { display: flex; flex-direction: column; gap: 2px; }
+  .settings-about .sa-name { font-size: var(--fs-base); font-weight: 600; color: var(--fg-primary); }
+  .settings-about .sa-version { font-size: var(--fs-xs); color: var(--fg-tertiary); }
+  .settings-desc {
+    font-size: var(--fs-sm);
+    color: var(--fg-secondary);
+    line-height: 1.6;
+    margin: 0;
+  }
+  .settings-privacy {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-3);
+    border-radius: var(--radius);
+    background: var(--bg-muted);
+    color: var(--fg-secondary);
+    font-size: var(--fs-sm);
+  }
+  .settings-privacy svg { flex-shrink: 0; color: var(--brand); }
+  .settings-choice-list + .settings-privacy { margin-top: var(--sp-3); }
+  .settings-nav-row {
+    width: 100%;
+    min-height: 64px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    display: grid;
+    grid-template-columns: 1fr 20px;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    text-align: left;
+    color: var(--fg-primary);
+    transition: background var(--transition), border-color var(--transition);
+  }
+  .settings-nav-row:hover { background: var(--bg-muted); border-color: var(--brand-light); }
+  .settings-nav-row.is-active {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: transparent;
+  }
+  .settings-nav-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--brand);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .settings-nav-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .settings-nav-title { font-size: var(--fs-md); font-weight: 600; }
+  .settings-nav-desc {
+    font-size: var(--fs-sm);
+    color: var(--fg-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .settings-nav-arrow {
+    color: var(--fg-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .settings-choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  #wallpaperSourceList {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .settings-choice {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--fg-primary);
+    padding: var(--sp-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    text-align: left;
+    transition: background var(--transition), border-color var(--transition);
+  }
+  .settings-choice:hover {
+    background: var(--bg-muted);
+    border-color: var(--brand-light);
+  }
+  .settings-choice:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .settings-choice:disabled:hover {
+    background: var(--bg-card);
+    border-color: var(--border);
+  }
+  .settings-choice[data-active="true"] {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .settings-choice--with-thumb {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+  }
+  .wallpaper-source-thumb {
+    width: 64px;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg-muted) center / cover no-repeat;
+  }
+  .settings-choice-main {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .settings-choice-title {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .settings-choice-desc {
+    font-size: var(--fs-xs);
+    color: var(--fg-tertiary);
+  }
+  .settings-choice-check {
+    color: var(--brand);
+    font-weight: 700;
+    opacity: 0;
+  }
+  .settings-choice[data-active="true"] .settings-choice-check { opacity: 1; }
+  .settings-transfer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+  }
+  .settings-transfer-status {
+    margin: 0;
+    color: var(--fg-secondary);
+  }
+  .settings-transfer-status.is-error {
+    color: var(--danger);
+  }
+  .wallpaper-preview {
+    height: 112px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-image) center / cover;
+  }
+  .wallpaper-toolbar {
+    display: flex;
+    gap: var(--sp-2);
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .wallpaper-upload input { display: none; }
+  .wallpaper-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--sp-3);
+  }
+  .wallpaper-thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: var(--bg-muted);
+    overflow: hidden;
+    padding: 0;
+  }
+  .wallpaper-thumb[data-active="true"] {
+    border-color: var(--brand);
+  }
+  .wallpaper-thumb img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+  .wallpaper-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .wallpaper-error {
+    color: var(--danger);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+  }
+  .wallpaper-error[hidden] { display: none; }
+  .mini-btn {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    color: var(--fg-secondary);
+    background: var(--bg-card);
+    font-size: var(--fs-xs);
+  }
+  .mini-btn:hover { background: var(--bg-muted); color: var(--fg-primary); }
+  .mini-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .mini-btn:disabled:hover {
+    background: var(--bg-card);
+    color: var(--fg-secondary);
+  }
+  .mini-btn.is-danger { color: var(--danger); }
+  .list-style-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+  .list-style-row {
+    display: grid;
+    grid-template-columns: 1fr 152px;
+    gap: var(--sp-3);
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .list-style-row label {
+    color: var(--fg-primary);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+  .default-note {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 6px;
+    border: 1px solid var(--fg-tertiary);
+    border-radius: 999px;
+    color: var(--fg-tertiary);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    vertical-align: -2px;
+  }
+  .default-note::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    z-index: 20;
+    min-width: max-content;
+    max-width: 180px;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--fg-primary);
+    box-shadow: var(--shadow-pop);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    line-height: 1.4;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 4px);
+    transition: opacity var(--transition), transform var(--transition);
+  }
+  .default-note::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 3px);
+    z-index: 21;
+    width: 8px;
+    height: 8px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-card);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) rotate(45deg);
+    transition: opacity var(--transition);
+  }
+  .default-note.is-open::after,
+  .default-note.is-open::before {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .default-note.is-open::before {
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .list-style-row input {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--fg-primary);
+    font: inherit;
+    font-size: var(--fs-xs);
+  }
+  .theme-color-editor {
+    width: min(960px, 100%);
+    display: grid;
+    grid-template-columns: minmax(240px, 320px) minmax(360px, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .theme-color-surface {
+    position: relative;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background:
+      linear-gradient(to top, #0B1120, transparent),
+      linear-gradient(to right, #F8FAFC, var(--theme-picker-hue-color, #4F46E5));
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .theme-color-surface:focus-visible {
+    outline: 3px solid var(--brand-soft);
+    outline-offset: 3px;
+  }
+  .theme-color-cursor {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    border: 3px solid #F8FAFC;
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px #0F172A, 0 2px 8px rgba(15, 23, 42, 0.32);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+  }
+  .theme-color-controls {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-top: 2px;
+  }
+  .theme-color-toolbar {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+  }
+  .theme-color-current {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 12px;
+    align-items: end;
+  }
+  .theme-color-swatch {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--brand);
+  }
+  .theme-color-field,
+  .theme-color-hue {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--fg-secondary);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .theme-color-input,
+  .theme-rgb-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--fg-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-align: center;
+  }
+  .theme-color-input:focus,
+  .theme-rgb-input:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+  .theme-hue-input {
+    width: 100%;
+    height: 16px;
+    margin: 4px 0 9px;
+    border-radius: 999px;
+    background: linear-gradient(to right, #F43F5E, #F59E0B, #EAB308, #22C55E, #06B6D4, #3B82F6, #8B5CF6, #EC4899, #F43F5E);
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+  .theme-hue-input::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+    border: 3px solid #F8FAFC;
+    border-radius: 999px;
+    background: var(--theme-picker-hue-color, #4F46E5);
+    box-shadow: 0 0 0 2px #0F172A, 0 2px 6px rgba(15, 23, 42, 0.24);
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .theme-hue-input:focus-visible {
+    outline: 3px solid var(--brand-soft);
+    outline-offset: 4px;
+  }
+  .theme-rgb-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 760px) {
+    .theme-color-editor { grid-template-columns: 1fr; }
+    .theme-color-surface { min-height: 220px; aspect-ratio: 2 / 1; }
+    .theme-color-toolbar { grid-template-columns: 1fr; gap: 18px; }
+    .theme-color-current { grid-template-columns: 48px minmax(0, 180px); }
+  }
+  select[data-custom-select] { display: none !important; }
+  .custom-select-trigger {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--fg-primary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+  }
+  .custom-select-trigger > span { min-width: 0; overflow-wrap: anywhere; }
+  .custom-select-trigger > svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--fg-secondary); }
+  .custom-select-trigger:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background-color: var(--bg-muted);
+  }
+  .custom-select-trigger:focus-visible,
+  .custom-select-trigger[aria-expanded="true"] {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+  .custom-select-trigger:disabled { opacity: .5; cursor: default; }
+  .custom-select-menu {
+    position: fixed;
+    z-index: 1;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    color: var(--fg-primary);
+    background: var(--bg-card);
+    box-shadow: var(--shadow-pop);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+  .custom-select-menu[hidden] { display: none; }
+  .custom-select-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px;
+    box-sizing: border-box;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .custom-select-option::before { content: ''; width: 16px; flex-shrink: 0; }
+  .custom-select-option[aria-selected="true"] { color: var(--fg-primary); font-weight: 600; }
+  .custom-select-option[aria-selected="true"]::before { content: '✓'; }
+  .custom-select-option.is-active { background: var(--bg-muted); outline: 1px solid var(--border-strong); outline-offset: -1px; }
+  .custom-select-option[aria-disabled="true"] { opacity: .5; cursor: default; }
+  @media (max-width: 600px) {
+    .custom-select-trigger, .custom-select-menu { font-size: 16px; }
+    .settings-view .list-style-form:has(.custom-select-trigger) { grid-template-columns: minmax(0, 1fr); }
+    .list-style-row:has(> .custom-select-trigger) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .list-style-row:has(> .custom-select-trigger) > label { min-width: 0; overflow-wrap: anywhere; }
+  }
+  .number-stepper {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg-card);
+    overflow: hidden;
+  }
+  body[data-rail-layout="expanded"] .rail {
+    width: var(--rail-expanded-w);
+    flex-basis: var(--rail-expanded-w);
+    align-items: stretch;
+    padding: var(--sp-5) var(--sp-4);
+    gap: var(--sp-3);
+  }
+  .number-stepper input {
+    border: none;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-radius: 0;
+    text-align: center;
+    background: transparent;
+  }
+  .number-stepper input::-webkit-inner-spin-button,
+  .number-stepper input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  .settings-switch {
+    justify-self: end;
+    position: relative;
+    width: 44px;
+    height: 26px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background var(--transition);
+    flex-shrink: 0;
+  }
+  .settings-switch::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    left: 3px;
+    top: 3px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.20);
+    transition: transform var(--transition);
+  }
+  .settings-switch[data-on="true"] {
+    background: var(--brand);
+  }
+  .settings-switch[data-on="true"]::after {
+    transform: translateX(18px);
+  }
+  body[data-theme="dark"] .settings-switch {
+    background: #475569;
+  }
+  body[data-theme="dark"] .settings-switch[data-on="true"] {
+    background: var(--brand);
+  }
+  .settings-drawer {
+    width: min(1228px, calc(100vw - 40px));
+    height: min(820px, calc(100vh - 40px));
+    max-height: none;
+    border-radius: 14px;
+    transition: opacity var(--transition);
+  }
+  .settings-drawer.is-adjusting-size {
+    opacity: 0.5;
+  }
+  .settings-drawer .drawer-head {
+    min-height: 72px;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .settings-drawer .drawer-head h3 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .settings-heading { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; min-width: 0; }
+  .settings-heading h3 { flex: 0 0 auto; }
+  .settings-search {
+    position: relative;
+    width: min(360px, 36vw);
+    margin-left: auto;
+  }
+  .settings-search svg {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    color: var(--fg-tertiary);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .settings-search input {
+    width: 100%;
+    height: 38px;
+    padding: 0 14px 0 38px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-card);
+    color: var(--fg-primary);
+    font-size: var(--fs-xs);
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+  }
+  .settings-search input::placeholder {
+    color: var(--fg-tertiary);
+  }
+  .settings-search input:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+  .settings-drawer .drawer-head .drawer-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--fg-secondary);
+  }
+  .settings-layout {
+    grid-template-columns: 324px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+    border-top: none;
+  }
+  .settings-sidebar {
+    padding: 24px 16px;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.35);
+    scrollbar-width: none;
+  }
+  .settings-sidebar::-webkit-scrollbar { width: 0; height: 0; }
+  .settings-sidebar.is-scrolling { scrollbar-width: thin; }
+  .settings-sidebar.is-scrolling::-webkit-scrollbar { width: 8px; height: 8px; }
+  .settings-sidebar.is-scrolling::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.42);
+    border-radius: 999px;
+  }
+  body[data-theme="dark"] .settings-sidebar {
+    background: rgba(15, 23, 42, 0.22);
+  }
+  .settings-sidebar .settings-nav-row {
+    position: relative;
+    min-height: 56px;
+    grid-template-columns: 24px 1fr 16px;
+    gap: 12px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+  }
+  .settings-sidebar .settings-nav-row::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 12px;
+    bottom: 12px;
+    width: 4px;
+    border-radius: 999px;
+    background: transparent;
+  }
+  .settings-sidebar .settings-nav-row:hover {
+    background: rgba(37, 99, 235, 0.06);
+    border-color: transparent;
+  }
+  .settings-sidebar .settings-nav-row.is-active {
+    color: var(--brand);
+    background: rgba(37, 99, 235, 0.10);
+    border-color: transparent;
+  }
+  .settings-sidebar .settings-nav-row.is-active::before {
+    background: var(--brand);
+  }
+  .settings-nav-icon-inline {
+    width: 20px;
+    height: 20px;
+    color: currentColor;
+    opacity: 0.82;
+  }
+  .settings-nav-title {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .settings-nav-arrow {
+    color: var(--fg-tertiary);
+  }
+  .settings-nav-row.is-active .settings-nav-arrow {
+    color: var(--brand);
+  }
+  .settings-content {
+    padding: 24px 28px 28px;
+    min-height: 0;
+    scrollbar-width: none;
+  }
+  .settings-content::-webkit-scrollbar { width: 0; height: 0; }
+  .settings-content.is-scrolling { scrollbar-width: thin; }
+  .settings-content.is-scrolling::-webkit-scrollbar { width: 8px; height: 8px; }
+  .settings-content.is-scrolling::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.42);
+    border-radius: 999px;
+  }
+  .settings-label {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    text-transform: none;
+  }
+  .settings-section {
+    gap: 16px;
+  }
+  .settings-view {
+    gap: 22px;
+  }
+  .settings-search-results {
+    display: grid;
+    gap: 8px;
+  }
+  .settings-search-result {
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--fg-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition), color var(--transition);
+  }
+  .settings-search-result:hover {
+    border-color: var(--brand-light);
+    background: var(--bg-muted);
+  }
+  .settings-result-title {
+    display: block;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .settings-result-path {
+    display: block;
+    margin-top: 4px;
+    color: var(--fg-tertiary);
+    font-size: var(--fs-xs);
+  }
+  .settings-highlight {
+    border-radius: 4px;
+    background: rgba(37, 99, 235, 0.16);
+    color: var(--brand);
+    font-weight: 700;
+  }
+  .settings-no-results {
+    padding: 28px 0;
+    color: var(--fg-tertiary);
+    font-size: var(--fs-sm);
+  }
+  .settings-view .list-style-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+    row-gap: 0;
+    border-top: none;
+  }
+  .list-style-row {
+    grid-template-columns: minmax(0, 1fr) 176px;
+    min-height: 60px;
+    padding: 10px 0;
+    border-bottom: none;
+  }
+  .number-stepper {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .stepper-btn {
+    height: 36px;
+    font-size: 15px;
+  }
+  .number-stepper input {
+    height: 36px;
+    font-size: var(--fs-xs);
+  }
+  .settings-foot {
+    min-height: 80px;
+    padding: 0 28px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+  .settings-foot .btn-secondary,
+  .settings-foot .btn-primary {
+    min-width: 110px;
+    height: 44px;
+    border-radius: 10px;
+    font-size: var(--fs-xs);
+  }
+  .settings-foot .btn-primary {
+    background: #2563ff;
+  }
+  .stepper-btn {
+    height: 30px;
+    color: var(--fg-secondary);
+    background: transparent;
+    font-size: var(--fs-sm);
+    line-height: 1;
+  }
+  .stepper-btn:hover {
+    color: var(--fg-primary);
+    background: var(--bg-muted);
+  }
+  .settings-drawer .number-stepper {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .settings-drawer .stepper-btn {
+    height: 36px;
+    font-size: 15px;
+  }
+  .settings-drawer .number-stepper input {
+    height: 36px;
+    font-size: var(--fs-xs);
+  }
+
+  /* ====== Section ====== */
+  .quick-filters {
+    display: flex;
+    align-items: center;
+    gap: var(--bt-filter-gap, 8px);
+    margin: 0;
+  }
+  .quick-filter {
+    min-width: var(--bt-filter-width, 118px);
+    height: var(--bt-filter-height, 44px);
+    padding: 0 var(--sp-5);
+    border-radius: var(--bt-filter-radius, 20px);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.76);
+    box-shadow: none;
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    color: var(--fg-primary);
+    font-weight: 600;
+  }
+  .quick-filter.is-active {
+    color: var(--brand);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  }
+  .quick-filter svg {
+    width: 16px;
+    height: 16px;
+  }
+  .home-panel {
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: none;
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    padding: var(--sp-3);
+  }
+  .app .home-panel {
+    background: rgba(15, 23, 42, 0.76);
+    border-color: rgba(255, 255, 255, 0.10);
+  }
+  .home-toolbar {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    padding: 0 var(--sp-1) var(--sp-3);
+  }
+  .home-toolbar-spacer { flex: 1; }
+  .bookmarks-panel {
+    border-radius: 14px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: rgba(255, 255, 255, 0.90);
+    box-shadow: none;
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    padding: var(--sp-6);
+  }
+  .search-results-panel,
+  .home-panel > .empty-state {
+    border-radius: 14px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: rgba(255, 255, 255, 0.90);
+    padding: var(--sp-6);
+  }
+  .search-results-panel { margin-bottom: 0; }
+  .app .bookmarks-panel,
+  .app .search-results-panel,
+  .app .home-panel > .empty-state,
+  .app .quick-filter {
+    background: rgba(15, 23, 42, 0.82);
+    border-color: rgba(255, 255, 255, 0.10);
+  }
+  .content-panel-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-5);
+  }
+  .content-title {
+    margin: 0;
+    font-size: var(--fs-xl);
+    line-height: 1.2;
+    font-weight: 800;
+    color: var(--fg-primary);
+  }
+  .content-subtitle {
+    margin-top: var(--sp-1);
+    color: var(--fg-secondary);
+    font-size: var(--fs-sm);
+  }
+  .content-head-spacer {
+    flex: 1;
+  }
+  .content-count {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    color: var(--fg-secondary);
+    font-size: var(--fs-sm);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .view-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-left: 0;
+    padding: 2px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.72);
+  }
+  .app .view-toggle { background: rgba(15, 23, 42, 0.60); }
+  .view-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg-secondary);
+  }
+  .view-btn.is-active {
+    background: var(--brand);
+    color: var(--fg-on-brand);
+    box-shadow: 0 6px 14px rgba(var(--brand-rgb), 0.24);
+  }
+  body[data-card-view="list"] .grid {
+    grid-template-columns: 1fr;
+    row-gap: 0;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  body[data-card-view="list"] .card {
+    min-height: var(--bt-card-height, 68px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: var(--sp-4);
+    row-gap: var(--sp-2);
+    border: none;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+    border-radius: 0;
+    background: rgba(255, 255, 255, 0.42);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  body[data-card-view="list"] .card:last-child { border-bottom: none; }
+  body[data-card-view="list"] .grid { border-color: rgba(255, 255, 255, 0.12); }
+  body[data-card-view="list"] .card {
+    border-bottom-color: rgba(255, 255, 255, 0.10);
+    background: rgba(11, 17, 32, 0.30);
+  }
+  body[data-card-view="list"] .card:hover {
+    transform: none;
+    border-bottom-color: rgba(var(--brand-rgb), 0.28);
+    background: color-mix(in srgb, var(--brand) 8%, rgba(255, 255, 255, 0.98));
+  }
+  body[data-card-view="list"] .card:hover {
+    border-bottom-color: rgba(var(--brand-rgb), 0.38);
+    background: color-mix(in srgb, var(--brand) 16%, rgba(11, 17, 32, 0.82));
+  }
+  body[data-card-view="list"] .card-head,
+  body[data-card-view="list"] .card-title {
+    grid-column: 1;
+  }
+  body[data-card-view="list"] .card-title {
+    -webkit-line-clamp: 1;
+  }
+  body[data-card-view="list"] .card-foot {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+    justify-content: flex-end;
+  }
+  .section { margin-bottom: var(--sp-6); }
+  .section + .section { margin-top: var(--sp-6); }
+
+  /* 独立玻璃卡片面板（用于"最近"等独立模块） */
+  .glass-panel {
+    background: var(--rail-glass-bg);
+    border: 1px solid var(--rail-glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--rail-glass-shadow);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    padding: var(--sp-5) var(--container-pad-x) var(--sp-6);
+  }
+  .glass-panel .section-header {
+    margin-bottom: var(--sp-4);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-4);
+    padding: 0;
+  }
+  .section-title {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    color: var(--fg-primary);
+    letter-spacing: -0.01em;
+  }
+  .section-count {
+    font-size: var(--fs-xs);
+    color: var(--fg-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+  .section-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+  }
+  .section-action {
+    font-size: var(--fs-xs);
+    color: var(--fg-tertiary);
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    transition: background var(--transition), color var(--transition);
+  }
+  .section-action:hover { background: var(--bg-muted); color: var(--fg-secondary); }
+
+  /* ====== 卡片网格 ====== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--bt-card-columns, 8), minmax(0, 1fr));
+    row-gap: var(--bt-card-row-gap, 4px);
+    column-gap: var(--bt-card-column-gap, 4px);
+  }
+  .bookmark-load-more {
+    display: block;
+    min-width: 160px;
+    min-height: 44px;
+    margin: var(--sp-5) auto 0;
+    padding: 0 var(--sp-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.82);
+    color: var(--fg-secondary);
+    font-weight: 600;
+  }
+  .app .bookmark-load-more { background: rgba(11, 17, 32, 0.82); }
+  .bookmark-load-more:hover { border-color: var(--brand); color: var(--brand); }
+  .settings-save-status {
+    flex: 1;
+    color: var(--danger);
+    font-size: var(--fs-sm);
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+    background: rgba(255, 255, 255, var(--bt-card-bg-opacity, 0.92));
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    border-radius: 12px;
+    backdrop-filter: blur(var(--bt-card-bg-blur, 18px)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--bt-card-bg-blur, 18px)) saturate(160%);
+    cursor: pointer;
+    transition: transform var(--transition), border-color var(--transition), background var(--transition);
+    min-height: var(--bt-card-height, 68px);
+  }
+  .app .card {
+    background: rgba(11, 17, 32, var(--bt-card-bg-opacity, 0.92));
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  .card:hover {
+    transform: translateY(-1px);
+    border-color: rgba(var(--brand-rgb), 0.28);
+    background: color-mix(in srgb, var(--brand) 8%, rgba(255, 255, 255, 0.98));
+  }
+  .card.is-disabled { cursor: default; opacity: 0.68; }
+  .card.is-disabled:hover { transform: none; border-color: rgba(15, 23, 42, 0.10); }
+  .app .card:hover {
+    border-color: rgba(var(--brand-rgb), 0.38);
+    background: color-mix(in srgb, var(--brand) 16%, rgba(11, 17, 32, 0.82));
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .card-favicon {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    color: var(--fg-secondary);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+  .card-domain {
+    font-size: var(--fs-xs);
+    color: var(--fg-secondary);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+  .card-title {
+    font-size: var(--fs-md);
+    color: var(--fg-primary);
+    font-weight: 500;
+    line-height: 1.4;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-break: break-word;
+  }
+  .card-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    color: var(--fg-secondary);
+    font-size: var(--fs-xs);
+  }
+  .card-date {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  /* 失效状态 */
+  .card.is-broken {
+    border-color: rgba(220, 38, 38, 0.30);
+  }
+  .app .card.is-broken { border-color: rgba(248, 113, 113, 0.40); }
+  .card.is-broken:hover .broken-tip {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .broken-tip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 8px;
+    right: 8px;
+    background: #1F2937;
+    color: #fff;
+    font-size: var(--fs-xs);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-pop);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity var(--transition), transform var(--transition);
+    pointer-events: none;
+    z-index: 10;
+    line-height: 1.4;
+  }
+  .broken-tip::after {
+    content: "";
+    position: absolute;
+    top: 100%; left: 16px;
+    border: 4px solid transparent;
+    border-top-color: #1F2937;
+  }
+
+  /* 拖拽状态 */
+  .card.is-dragging {
+    opacity: 0.55;
+    transform: scale(0.97);
+  }
+  .card.is-drop-target {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+
+  /* ====== Footer ====== */
+  .footer {
+    padding: var(--sp-3) var(--sp-5) var(--sp-4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: var(--fs-xs);
+  }
+  .footer .copyright-mark {
+    color: #fff;
+  }
+
+  /* ====== 主题切换按钮 ====== */
+  .theme-toggle {
+    width: 38px; height: 38px; flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--fg-secondary);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    box-shadow: none;
+    transition: background var(--transition), color var(--transition);
+  }
+  .theme-toggle:hover { color: var(--fg-primary); background: var(--bg-muted); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  body[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+  body[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+  body[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+  body[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+
+  /* 保留 48px 点击热区，将悬浮背景收缩为按钮尺寸的 70% */
+  .top-actions .icon-btn {
+    position: relative;
+  }
+  .top-actions .icon-btn::before {
+    content: "";
+    position: absolute;
+    inset: 15%;
+    z-index: 0;
+    border-radius: 9px;
+    background: transparent;
+    pointer-events: none;
+    transition: background var(--transition);
+  }
+  .top-actions .icon-btn > svg {
+    position: relative;
+    z-index: 1;
+  }
+  .top-actions .icon-btn:hover,
+  .app .top-actions .icon-btn:hover {
+    background: transparent;
+  }
+  .top-actions .icon-btn:hover::before {
+    background: var(--bg-muted);
+  }
+  .app .top-actions .icon-btn:hover::before {
+    background: rgba(30, 41, 59, 0.72);
+  }
+
+  /* ====== 响应式 ====== */
+  /* 强制 [hidden] 优先（防止 display:flex/grid 覆盖原生 hidden 属性） */
+  [hidden] { display: none !important; }
+
+  @media (max-width: 1024px) {
+    .topbar-glass {
+      width: calc(100% - var(--sp-8));
+      max-width: none;
+      margin-left: var(--sp-4);
+    }
+    .container {
+      padding-left: var(--sp-4);
+      padding-right: var(--sp-4);
+    }
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 768px) {
+    .topbar { padding: var(--sp-2); }
+    .topbar-glass {
+      width: min(var(--bt-search-width, 1240px), calc(100% - var(--bt-search-x, 32px)));
+      max-width: calc(100% - var(--bt-search-x, 32px));
+      margin: var(--bt-search-y, 38px) 0 0 var(--bt-search-x, 32px);
+      padding-left: var(--sp-3);
+    }
+    .top-actions {
+      gap: 0;
+      margin-left: var(--sp-2);
+      padding-left: var(--sp-2);
+    }
+    .top-actions .icon-btn { width: 42px; height: 42px; }
+    .container { padding: calc(var(--bt-list-margin-top, 8px) + var(--sp-3)) var(--bt-list-margin-right, 12px) var(--sp-8) var(--bt-list-margin-left, 32px); }
+    .home-toolbar { flex-wrap: wrap; }
+    .home-toolbar-spacer { display: none; }
+    .content-count { margin-left: auto; }
+    .settings-layout { grid-template-columns: 1fr; }
+    .settings-sidebar {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      max-height: 220px;
+    }
+    .brand-tagline { display: none; }
+    .glass-panel { padding: var(--sp-4) var(--sp-4) var(--sp-5); }
+    .back-to-top { right: calc(var(--sp-4) - 2px); bottom: var(--sp-4); width: 48px; height: 48px; }
+    #wallpaperSourceList { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 540px) {
+    .search { display: flex; width: 100%; }
+    .search input { font-size: var(--fs-base); }
+    .top-actions { margin-left: var(--sp-1); padding-left: var(--sp-1); }
+    .top-actions .icon-btn { width: 44px; height: 44px; }
+    .home-toolbar { align-items: stretch; }
+    .quick-filters { flex: 1 1 100%; }
+    .quick-filter { flex: 1; justify-content: center; min-width: 0; }
+    .content-count { margin-left: 0; }
+  }
+  @media (max-width: 720px) {
+    .app,
+    body[data-rail-layout="expanded"] .app {
+      padding: var(--sp-2) var(--sp-2) calc(96px + env(safe-area-inset-bottom));
+      gap: 0;
+    }
+    .topbar-glass {
+      width: calc(100% - var(--sp-4));
+      max-width: none;
+      margin: var(--sp-4) var(--sp-2) 0;
+    }
+    .container {
+      padding: var(--sp-4) var(--sp-2) calc(96px + env(safe-area-inset-bottom));
+    }
+    .rail,
+    body[data-rail-layout="expanded"] .rail {
+      display: flex;
+      left: var(--sp-2);
+      right: var(--sp-2);
+      top: auto;
+      bottom: max(var(--sp-2), env(safe-area-inset-bottom));
+      width: auto;
+      height: 72px;
+      max-height: none;
+      transform: none;
+      flex-direction: row;
+      align-items: center;
+      padding: 6px 8px;
+      gap: 4px;
+      border-radius: 20px;
+    }
+    .rail-list,
+    body[data-rail-layout="expanded"] .rail-list {
+      min-width: 0;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .rail-item,
+    body[data-rail-layout="expanded"] .rail-item {
+      display: block;
+      flex: 0 0 64px;
+      width: 64px;
+      min-height: 56px;
+      margin: 0;
+      padding: 0;
+    }
+    body[data-rail-layout="expanded"] .rail-item .ri-icon {
+      position: absolute;
+      left: 50%;
+      top: 7px;
+      transform: translateX(-50%);
+    }
+    body[data-rail-layout="expanded"] .rail-item .ri-label {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 5px;
+      max-width: none;
+      text-align: center;
+    }
+    .rail-add,
+    body[data-rail-layout="expanded"] .rail-add {
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      margin: 0 0 0 4px;
+    }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .settings-drawer {
+      width: calc(100vw - var(--sp-4));
+      max-height: calc(100dvh - var(--sp-4));
+    }
+    .back-to-top { bottom: calc(88px + env(safe-area-inset-bottom)); }
+    .workspace { border-radius: 16px; }
+  }
+  @media (max-width: 600px) {
+    .settings-drawer .drawer-head { flex-wrap: wrap; gap: 8px; padding: 12px 16px; }
+    .settings-heading { flex: 1; }
+    .settings-heading .theme-toggle { width: 44px; height: 44px; }
+    .settings-search { order: 3; width: 100%; margin-left: 0; }
+    .settings-drawer .drawer-head .drawer-close { flex-shrink: 0; }
+  }
+  @media (max-width: 420px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .content-count { width: 100%; }
+  }
+  @media (pointer: coarse) {
+    button, select, .card { min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+  /* 全景收藏：经典布局保持原有样式。 */
+  .panorama-intro, .panorama-display { display: none; }
+  .layout-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 28px; }
+  .layout-option { min-height: 88px; padding: 16px; color: var(--fg-primary); background: var(--surface, rgba(127,127,127,.08)); border: 1px solid var(--border, rgba(127,127,127,.25)); border-radius: 12px; text-align: left; cursor: pointer; }
+  .layout-option[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+  .layout-option strong, .layout-option span { display:block; }
+  .layout-option span { margin-top: 8px; font-size: 12px; color: var(--fg-secondary); }
+  .panorama-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--panorama-min-width, 200px)), 1fr)); gap: 22px 28px; align-items: start; }
+  .panorama-card { min-width: 0; padding: 8px 8px 20px; border: 0; border-radius: 3px; }
+  .panorama-card.is-dragging { opacity: .45; }
+  .panorama-card.is-drop-target { outline: 2px solid var(--brand); outline-offset: 5px; }
+  .panorama-card-head { display:flex; align-items:center; min-width:0; gap: 5px; }
+  .panorama-collapse { display:flex; align-items:center; gap: 9px; min-width:0; flex:1; text-align:left; border:0; background:none; padding:0; color:inherit; cursor:pointer; min-height:44px; }
+  .panorama-folder-icon { width:24px; height:24px; flex:0 0 24px; }
+  .panorama-folder-title { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:18px; font-weight:700; }
+  .panorama-count { flex:0 0 auto; margin-left:auto; font-size:13px; font-weight:400; color: var(--fg-secondary); }
+  .panorama-items, .panorama-children, .panorama-branch, .panorama-tree-link { min-width:0; }
+  .panorama-grid[hidden], .panorama-items[hidden], .panorama-children[hidden] { display:none !important; }
+  .panorama-link, .panorama-subfolder { display:flex; align-items:center; gap:10px; min-height:38px; width:calc(100% + 16px); min-width:0; margin-inline:-8px; color:inherit; text-decoration:none; padding:3px 8px; border:0; background:none; text-align:left; font:inherit; cursor:pointer; }
+  .panorama-subfolder { padding-left:calc(8px + var(--panorama-indent, 0px)); }
+  .panorama-link.is-disabled { opacity:.55; cursor:default; }
+  .panorama-link:hover, .panorama-subfolder:hover { background:rgba(255,255,255,.2); border-radius:6px; }
+  .panorama-link-icon { display:grid; place-items:center; width:24px; height:24px; flex:0 0 24px; font-size:13px; border-radius:5px; }
+  .panorama-link-icon img { max-width:24px; width:22px; height:22px; object-fit:contain; }
+  .panorama-link-copy { display:flex; align-items:baseline; gap:12px; min-width:0; flex:1; flex-wrap:wrap; }
+  .panorama-link-title { display:block; font-size:16px; font-weight:600; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .panorama-link-domain { display:block; color:var(--fg-secondary); font-size:13px; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .panorama-card { container-type:inline-size; }
+  @container (max-width: 180px) {
+    .panorama-folder-title { font-size:14px; }
+    .panorama-link-title { font-size:13px; }
+    .panorama-link-copy { display:block; }
+    .panorama-link-domain { display:block; font-size:11px; }
+    .panorama-collapse { gap:4px; }
+    .panorama-folder-icon { width:18px; height:18px; flex-basis:18px; }
+  }
+  .panorama-message { grid-column:1/-1; padding:32px 0; color:var(--fg-secondary); }
+  .panorama-status:empty { display:none; }
+  .panorama-status { display:none; padding:10px 0; color:var(--fg-primary); }
+  body[data-page-layout="panorama"] .panorama-status:not(:empty) { display:block; }
+  body[data-page-layout="panorama"] .rail,
+  body[data-page-layout="panorama"] .home-toolbar,
+  body[data-page-layout="panorama"] #bookmarksPanel,
+  body[data-page-layout="panorama"] #refreshBtn { display:none; }
+  body[data-page-layout="panorama"] .app { display:block; padding:0; }
+  body[data-page-layout="panorama"] .workspace { overflow:visible; margin:0; width:100%; padding:32px clamp(20px,4.6vw,80px) 20px; min-width:0; min-height:100vh; min-height:100dvh; }
+  body[data-page-layout="panorama"] .panorama-intro { display:block; color:#fff; margin:3px 0 28px; padding-right:110px; }
+  .panorama-greeting { font-size:20px; margin:0 0 10px; }
+  .panorama-clock-row { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+  .panorama-clock { font-size:64px; line-height:1.1; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:1px; }
+  .panorama-date { font-size:18px; line-height:1.5; }
+  body[data-page-layout="panorama"] .topbar { width:100%; max-width:none; position:static; height:auto; min-height:0; padding:0; margin:0 0 22px; border:0; background:none; box-shadow:none; backdrop-filter:none; display:block; }
+  body[data-page-layout="panorama"] .search { width:100%; max-width:none; height:58px; border:1px solid rgba(255,255,255,.8); border-radius:32px; background:rgba(15,23,42,.35); padding:0 20px 0 26px; box-shadow:none; margin:0; transform:none; }
+  #panoramaColumnWidth { grid-column:1/-1; width:100%; }
+  body[data-page-layout="panorama"] .search input { font-size:18px; min-width:0; }
+  body[data-page-layout="panorama"] .search-icon svg { width:22px; height:22px; }
+  body[data-page-layout="panorama"] .top-actions { position:absolute; top:28px; right:clamp(20px,4.6vw,80px); gap:16px; margin-left:0; padding-left:0; max-width:calc(100% - 36px); }
+  body[data-page-layout="panorama"] .top-actions::before { display:none; }
+  body[data-page-layout="panorama"] .top-actions button { color:#fff; background:none; box-shadow:none; border:0; min-width:44px; min-height:44px; }
+  body[data-page-layout="panorama"] .top-actions svg { width:23px; height:23px; }
+  body[data-page-layout="panorama"] .container { padding:0; margin:0; width:100%; max-width:none; overflow:visible; }
+  body[data-page-layout="panorama"] .home-panel { border:0; border-radius:0; background:none; backdrop-filter:none; padding:0; box-shadow:none; }
+  body[data-page-layout="panorama"] .panorama-display { display:flex; align-items:center; gap:16px; min-width:0; }
+  .panorama-display::after { content:""; width:1px; height:28px; flex-shrink:0; background:rgba(255,255,255,.12); }
+  #panoramaDisplay { min-height:44px; min-width:0; padding:4px 0; display:flex; align-items:center; gap:12px; border:0; background:none; color:#fff; font-size:16px; cursor:pointer; }
+  #panoramaDisplay span { min-width:0; overflow-wrap:anywhere; }
+  #panoramaDisplay svg { flex-shrink:0; }
+  body[data-page-layout="panorama"] .footer { margin-top:28px; flex-shrink:0; }
+  /* Main-page text stays white over the fixed wallpaper veil. */
+  body[data-page-layout="panorama"] :is(.panorama-greeting, .panorama-clock, #panoramaDate, .top-actions button, .panorama-folder-title, .panorama-count, .panorama-link-title, .panorama-link-domain, .panorama-link-icon, .panorama-grid .settings-desc, .panorama-message, .panorama-status),
+  .footer, .footer .copyright-mark {
+    color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.4);
+  }
+  body[data-page-layout="panorama"] .search :is(input, .search-icon),
+  body[data-page-layout="panorama"] .search input::placeholder {
+    color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.4);
+    opacity:1;
+  }
+  @media (max-width:768px), (pointer:coarse) {
+    .panorama-link, .panorama-subfolder { min-height:44px; }
+    #pageLayoutDetailView .number-stepper { min-height:46px; height:46px; }
+    #panoramaColumnWidth { min-height:44px; height:44px; }
+  }
+  @media (max-width:600px) {
+    #pageLayoutDetailView .list-style-row { grid-template-columns: minmax(0, 1fr); align-items:start; }
+    #pageLayoutDetailView .list-style-row label { min-width:0; overflow-wrap:anywhere; }
+    #pageLayoutDetailView .number-stepper { width:100%; max-width:100%; }
+    body[data-page-layout="panorama"] .workspace { padding:24px 18px 18px; }
+    body[data-page-layout="panorama"] .panorama-intro { padding-top:58px; padding-right:0; }
+    .panorama-greeting { font-size:16px; }
+    .panorama-clock { font-size:48px; }
+    .panorama-clock-row { gap:10px; }
+    .panorama-date { font-size:14px; }
+    body[data-page-layout="panorama"] .top-actions { top:18px; right:18px; gap:8px; }
+    body[data-page-layout="panorama"] .panorama-display { gap:8px; }
+    #panoramaDisplay { font-size:14px; gap:8px; }
+    body[data-page-layout="panorama"] .search { padding-left:16px; }
+    body[data-page-layout="panorama"] .search input { font-size:14px; }
+    .panorama-grid { column-gap:16px; }
+  }
+
+</style>
+</head>
+<body data-theme="light" data-rail-layout="vertical">
+
+<div class="app">
+  <!-- 侧边栏：液态玻璃 + 文件夹堆栈 -->
+  <aside class="rail" aria-label="收藏夹文件夹">
+    <nav class="rail-list" id="railList">
+      <!-- rail items 由 JS 按 FOLDERS.visible 渲染 -->
+    </nav>
+    <button class="rail-add" id="railAdd" type="button" aria-label="管理显示的文件夹" title="选择要显示的文件夹">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+  </aside>
+
+  <!-- 工作区：原 topbar + main + footer -->
+  <div class="workspace">
+
+  <section class="panorama-intro" aria-label=""><p class="panorama-greeting" id="panoramaGreeting"></p><div class="panorama-clock-row"><time class="panorama-clock" id="panoramaClock"></time><div class="panorama-date"><time id="panoramaDate"></time></div></div></section>
+  <header class="topbar topbar-glass">
+  <div class="search" aria-label="搜索收藏夹" style="flex:1;max-width:none;">
+    <span class="search-icon" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </span>
+    <input type="text" id="searchInput" placeholder="使用浏览器默认搜索引擎或搜索收藏夹..." />
+  </div>
+  <div class="top-actions" aria-label="页面操作">
+    <div class="panorama-display"><button id="panoramaDisplay" type="button"><span></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button></div>
+    <button class="icon-btn" aria-label="设置">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+    <button class="icon-btn" id="refreshBtn" aria-label="刷新">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+        <path d="M3 21v-5h5"></path>
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+        <path d="M21 3v5h-5"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="home-panel">
+    <p id="panoramaStatus" class="panorama-status" role="status" aria-live="polite"></p>
+    <div id="panoramaGrid" class="panorama-grid" hidden></div>
+    <div class="home-toolbar">
+      <div class="quick-filters" aria-label="分类标签">
+        <button class="quick-filter is-active" type="button" data-filter="all" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
+          <span>全部</span>
+        </button>
+        <button class="quick-filter" type="button" data-filter="recent" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>最近收藏</span>
+        </button>
+      </div>
+      <div class="home-toolbar-spacer"></div>
+      <div class="content-count" id="contentCount" role="status" aria-live="polite">共 0 个链接</div>
+      <div class="view-toggle" aria-label="视图切换">
+        <button class="view-btn is-active" type="button" aria-label="网格视图" aria-pressed="true" data-view-mode="grid">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/></svg>
+        </button>
+        <button class="view-btn" type="button" aria-label="列表视图" aria-pressed="false" data-view-mode="list">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 空状态：当所选文件夹无内容时显示 -->
+    <div class="empty-state" id="emptyState" role="status" aria-live="polite" hidden>
+      <div class="empty-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/></svg>
+      </div>
+      <p class="empty-title" id="emptyTitle">这个文件夹还是空的</p>
+      <p class="empty-desc">在浏览器里把网址收藏到这个文件夹，刷新即可看到。</p>
+    </div>
+    <section class="section search-results-panel" id="searchResultsSection" hidden>
+      <div class="grid" id="searchResultsGrid"></div>
+    </section>
+    <section class="bookmarks-panel" id="bookmarksPanel">
+      <div class="content-panel-head">
+        <div>
+          <h2 class="content-title" id="contentTitle">全部收藏</h2>
+          <div class="content-subtitle" id="contentMeta">收藏夹栏</div>
+        </div>
+      </div>
+      <div id="bookmarkSections"></div>
+    </section>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span><span class="copyright-mark">©</span> TroveTab · 你的收藏夹，就是你的新标签页</span>
+</footer>
+
+  </div><!-- /.workspace -->
+</div><!-- /.app -->
+
+<button class="back-to-top" id="backToTop" type="button" aria-label="回到顶部" title="回到顶部" tabindex="-1">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 19V5"></path>
+    <path d="M5 12l7-7 7 7"></path>
+  </svg>
+</button>
+
+<div class="context-menu" id="contextMenu" role="menu" hidden>
+  <button class="context-menu-item" id="contextMenuOpenAll" role="menuitem" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2M7 12h6M10 9v6"/></svg>
+    <span>打开全部书签</span>
+  </button>
+  <button class="context-menu-item" id="contextMenuTabs" role="menuitem">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+      <path d="M8 4v4"></path>
+      <path d="M16 4v4"></path>
+      <path d="M3 9h18"></path>
+    </svg>
+    <span>管理收藏夹</span>
+  </button>
+  <button class="context-menu-item" id="contextMenuSettings" role="menuitem">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82A1.65 1.65 0 0 0 3.09 14H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+    <span>设置</span>
+  </button>
+</div>
+
+<div class="confirm-mask" id="refreshConfirmMask" role="dialog" aria-modal="true" aria-labelledby="refreshConfirmTitle" aria-hidden="true" hidden>
+  <div class="confirm-dialog">
+    <h3 class="confirm-title" id="refreshConfirmTitle">确认刷新</h3>
+    <p class="confirm-message">该按钮会重新获取收藏夹内容，请确认是否继续</p>
+    <div class="confirm-actions">
+      <button class="btn-secondary" id="refreshConfirmNo" type="button">否</button>
+      <button class="btn-primary" id="refreshConfirmYes" type="button">是</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置面板 -->
+<div class="drawer-mask" id="settingsMask" role="dialog" aria-modal="true" aria-label="设置" aria-hidden="true">
+  <div class="drawer settings-drawer">
+    <div class="drawer-head">
+      <button class="drawer-back" id="settingsBack" aria-label="返回" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="settings-heading">
+        <h3 id="settingsTitle">设置</h3>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换主题">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="settings-search" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="settingsSearchInput" placeholder="搜索设置项" autocomplete="off" />
+      </div>
+      <button class="drawer-close" id="settingsClose" aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="settings-layout">
+      <aside class="settings-sidebar" aria-label="设置项">
+          <button class="settings-nav-row" id="themeStyleEntry">
+            <svg class="settings-nav-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="10.5" r="2.5"/><circle cx="10.5" cy="17.5" r="2.5"/><path d="M16 15.5h1.5a3.5 3.5 0 0 0 0-7H16"/></svg>
+            <span class="settings-nav-body">
+              <span class="settings-nav-title">主题色</span>
+              <span class="settings-nav-desc" id="themeStyleSummary">#4F46E5</span>
+            </span>
+            <span class="settings-nav-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <button class="settings-nav-row" id="languageEntry">
+            <svg class="settings-nav-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10"/><path d="M9 3v2"/><path d="M9 5c-.7 3.3-2.4 5.9-5 8"/><path d="M5 9c1.4 1.8 3.2 3.1 5.4 4"/><path d="M13 21l4-9 4 9"/><path d="M14.5 17.5h5"/></svg>
+            <span class="settings-nav-body">
+              <span class="settings-nav-title">语言</span>
+              <span class="settings-nav-desc" id="languageSummary">中文</span>
+            </span>
+            <span class="settings-nav-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <button class="settings-nav-row" id="pageLayoutEntry" type="button"><svg class="settings-nav-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg><span class="settings-nav-body"><span class="settings-nav-title"></span><span class="settings-nav-desc" id="pageLayoutSummary"></span></span><span class="settings-nav-arrow">›</span></button>
+          <button class="settings-nav-row" id="sidebarStyleEntry">
+            <svg class="settings-nav-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16"/></svg>
+            <span class="settings-nav-body">
+              <span class="settings-nav-title">侧边栏</span>
+              <span class="settings-nav-desc" id="sidebarStyleSummary">背景透明度 42%</span>
+            </span>
+            <span class="settings-nav-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <button class="settings-nav-row" id="searchEngineEntry">
+            <svg class="settings-nav-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <span class="settings-nav-body">
+              <span class="settings-nav-title">搜索框</span>
+              <span class="settings-nav-desc" id="searchEngineSummary">浏览器默认搜索引擎</span>
+            </span>
+            <span class="settings-nav-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <button class="settings-nav-row" id="filterStyleEntry">
+            <svg class="settings-nav-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7"/><path d="M13 7h7"/><path d="M4 12h10"/><path d="M16 12h4"/><path d="M4 17h4"/><path d="M10 17h10"/></svg>
+            <span class="settings-nav-body">
+              <span class="settings-nav-title">分类标签</span>
+              <span class="settings-nav-desc" id="filterStyleSummary">118×44px</span>
+            </span>
+            <span class="settings-nav-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <button class="settings-nav-row" id="listStyleEntry">
+            <svg class="settings-nav-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>
+            <span class="settings-nav-body">
+              <span class="settings-nav-title">收藏列表样式</span>
+              <span class="settings-nav-desc" id="listStyleSummary">3 列 · 高 88px · 间距 12/12px</span>
+            </span>
+            <span class="settings-nav-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <button class="settings-nav-row" id="cardStyleEntry">
+            <svg class="settings-nav-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
+            <span class="settings-nav-body">
+              <span class="settings-nav-title">收藏卡片</span>
+              <span class="settings-nav-desc" id="cardStyleSummary">背景透明度 42%</span>
+            </span>
+            <span class="settings-nav-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <button class="settings-nav-row" id="wallpaperEntry">
+            <svg class="settings-nav-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 16l-4.5-4.5L7 19"/></svg>
+            <span class="settings-nav-body">
+              <span class="settings-nav-title">壁纸</span>
+            <span class="settings-nav-desc" id="wallpaperSummary">系统默认壁纸</span>
+            </span>
+            <span class="settings-nav-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <button class="settings-nav-row" id="importExportEntry">
+            <svg class="settings-nav-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M20 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5"/><path d="M8 17h8"/></svg>
+            <span class="settings-nav-body">
+              <span class="settings-nav-title">导入导出</span>
+            </span>
+            <span class="settings-nav-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+          <button class="settings-nav-row" id="aboutEntry">
+            <svg class="settings-nav-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg>
+            <span class="settings-nav-body">
+              <span class="settings-nav-title">关于</span>
+            </span>
+            <span class="settings-nav-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </span>
+          </button>
+      </aside>
+      <div class="settings-content">
+      <div class="settings-view" id="settingsSearchView" hidden>
+        <div class="settings-section">
+          <div class="settings-label">搜索结果</div>
+          <div class="settings-search-results" id="settingsSearchResults"></div>
+        </div>
+      </div>
+      <div class="settings-view" id="settingsMainView">
+        <div class="settings-section">
+          <div class="settings-label">关于</div>
+          <div class="settings-about">
+            <div class="sa-icon">T</div>
+            <div class="sa-body">
+              <div class="sa-name">TroveTab</div>
+              <div class="sa-version" id="appVersion">v—</div>
+            </div>
+          </div>
+          <p class="settings-desc">TroveTab 是一个浏览器扩展，把你的收藏夹变成美观的新标签页。所有数据均在本地处理，不上传任何信息。</p>
+        </div>
+        <div class="settings-section">
+          <div class="settings-label">隐私</div>
+          <div class="settings-privacy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>本地读取收藏夹，不上传、不收集隐私。</span>
+          </div>
+        </div>
+      </div>
+      <div class="settings-view" id="themeStyleDetailView" hidden>
+        <div class="settings-section">
+          <div class="settings-label">主题色设置</div>
+          <div class="theme-color-editor">
+            <div class="theme-color-surface" id="themeColorSurface" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100">
+              <span class="theme-color-cursor" id="themeColorCursor" aria-hidden="true"></span>
+            </div>
+            <div class="theme-color-controls">
+              <div class="theme-color-toolbar">
+                <div class="theme-color-current">
+                  <span class="theme-color-swatch" id="themeColorSwatch" aria-hidden="true"></span>
+                  <label class="theme-color-field" for="themeColorInput">
+                    <span>HEX</span>
+                    <input class="theme-color-input" type="text" id="themeColorInput" maxlength="7" autocomplete="off" spellcheck="false" />
+                  </label>
+                </div>
+                <label class="theme-color-hue" for="themeHueInput">
+                  <span id="themeHueLabel">色相</span>
+                  <input class="theme-hue-input" type="range" id="themeHueInput" min="0" max="359" step="1" />
+                </label>
+              </div>
+              <div class="theme-rgb-fields">
+                <label class="theme-color-field" for="themeRedInput">
+                  <span>R</span>
+                  <input class="theme-rgb-input" type="number" id="themeRedInput" min="0" max="255" step="1" />
+                </label>
+                <label class="theme-color-field" for="themeGreenInput">
+                  <span>G</span>
+                  <input class="theme-rgb-input" type="number" id="themeGreenInput" min="0" max="255" step="1" />
+                </label>
+                <label class="theme-color-field" for="themeBlueInput">
+                  <span>B</span>
+                  <input class="theme-rgb-input" type="number" id="themeBlueInput" min="0" max="255" step="1" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-view" id="languageDetailView" hidden>
+        <div class="settings-section">
+          <div class="settings-label">语言</div>
+          <div class="list-style-form">
+            <div class="list-style-row">
+              <label for="languageSelect">界面语言</label>
+              <select id="languageSelect" data-custom-select>
+                <option value="zh">简体中文</option>
+                <option value="zh-TW">繁體中文</option>
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="de">Deutsch</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-view" id="searchEngineDetailView" hidden>
+        <div class="settings-section">
+          <div class="settings-label">搜索框样式</div>
+          <div class="list-style-form">
+            <div class="list-style-row">
+              <label for="searchRadiusInput">圆角尺寸<span class="default-note">默认 16px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="searchRadiusInput" min="0" max="32" step="1" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="searchBgOpacityInput">背景透明度<span class="default-note">默认 100%</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="searchBgOpacityInput" min="0" max="100" step="5" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="searchHeightInput">高度<span class="default-note">默认 56px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="searchHeightInput" min="52" max="120" step="2" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="searchWidthInput">宽度<span class="default-note">默认 1240px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="searchWidthInput" min="360" max="1800" step="20" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="searchXInput">水平位置<span class="default-note">默认 32px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="searchXInput" min="0" max="720" step="4" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="searchYInput">垂直位置<span class="default-note">默认 38px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="searchYInput" min="0" max="160" step="2" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-view" id="filterStyleDetailView" hidden>
+        <div class="settings-section">
+          <div class="settings-label">分类标签样式</div>
+          <div class="list-style-form">
+            <div class="list-style-row">
+              <label for="filterRadiusInput">圆角尺寸<span class="default-note">默认 20px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="filterRadiusInput" min="0" max="40" step="1" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="filterGapInput">间距<span class="default-note">默认 8px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="filterGapInput" min="0" max="48" step="4" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="filterWidthInput">宽度<span class="default-note">默认 118px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="filterWidthInput" min="72" max="220" step="2" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="filterHeightInput">高度<span class="default-note">默认 44px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="filterHeightInput" min="32" max="72" step="4" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-view" id="listStyleDetailView" hidden>
+        <div class="settings-section">
+          <div class="settings-label">收藏列表样式设置</div>
+          <div class="list-style-form">
+            <div class="list-style-row">
+              <label for="listColumnsInput">每行卡片数量<span class="default-note">默认 8</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="listColumnsInput" min="1" max="8" step="1" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="listHeightInput">卡片高度<span class="default-note">默认 68px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="listHeightInput" min="64" max="180" step="4" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="listRowGapInput">行间距<span class="default-note">默认 4px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="listRowGapInput" min="0" max="48" step="4" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="listColumnGapInput">列间距<span class="default-note">默认 4px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="listColumnGapInput" min="0" max="48" step="4" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="listMarginLeftInput">左侧边距<span class="default-note">默认 32px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="listMarginLeftInput" min="0" max="320" step="4" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="listMarginRightInput">右侧边距<span class="default-note">默认 12px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="listMarginRightInput" min="0" max="320" step="4" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="listMarginTopInput">上侧边距<span class="default-note">默认 8px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="listMarginTopInput" min="0" max="240" step="4" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-view" id="sidebarStyleDetailView" hidden>
+        <div class="settings-section">
+          <div class="settings-label">侧边栏设置</div>
+          <div class="list-style-form">
+            <div class="list-style-row">
+              <label for="sidebarLayoutSelect">菜单布局</label>
+              <select id="sidebarLayoutSelect" data-custom-select>
+                <option value="vertical">竖向图标</option>
+                <option value="expanded">横向列表</option>
+              </select>
+            </div>
+            <div class="list-style-row">
+              <label for="sidebarOpacityInput">背景透明度<span class="default-note">默认 42%</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="sidebarOpacityInput" min="0" max="100" step="2" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="newFolderVisibilityToggle">新增文件夹默认显示</label>
+              <button type="button" class="settings-switch" id="newFolderVisibilityToggle" data-on="false" aria-pressed="false"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-view" id="cardStyleDetailView" hidden>
+        <div class="settings-section">
+          <div class="settings-label">收藏卡片设置</div>
+          <div class="list-style-form">
+            <div class="list-style-row">
+              <label for="bookmarkOpenTargetSelect">点击打开方式</label>
+              <select id="bookmarkOpenTargetSelect" data-custom-select>
+                <option value="current">当前标签页</option>
+                <option value="new">新标签页</option>
+              </select>
+            </div>
+            <div class="list-style-row">
+              <label for="cardOpacityInput">背景透明度<span class="default-note">默认 92%</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="cardOpacityInput" min="0" max="100" step="2" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="list-style-row">
+              <label for="cardBlurInput">背景模糊<span class="default-note">默认 18px</span></label>
+              <div class="number-stepper">
+                <button type="button" class="stepper-btn" data-step="-1" aria-label="减少">-</button>
+                <input type="number" id="cardBlurInput" min="0" max="48" step="2" />
+                <button type="button" class="stepper-btn" data-step="1" aria-label="增加">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-view" id="wallpaperDetailView" hidden>
+        <div class="settings-section">
+          <div class="settings-label">当前壁纸</div>
+          <div class="wallpaper-preview" id="wallpaperPreview"></div>
+          <p class="settings-desc" id="wallpaperMeta">当前使用系统默认壁纸。</p>
+        </div>
+        <div class="settings-section">
+          <div class="settings-label">壁纸来源</div>
+          <div class="settings-choice-list" id="wallpaperSourceList">
+            <button class="settings-choice" data-wallpaper-source="system">
+              <span class="settings-choice-main">
+                <span class="settings-choice-title">系统默认壁纸</span>
+                <span class="settings-choice-desc">使用内置默认背景，不联网。</span>
+              </span>
+              <span class="settings-choice-check">✓</span>
+            </button>
+            <button class="settings-choice" data-wallpaper-source="upload">
+              <span class="settings-choice-main">
+                <span class="settings-choice-title">自定义壁纸</span>
+                <span class="settings-choice-desc">从本地选择一张图片作为壁纸。</span>
+              </span>
+              <span class="settings-choice-check">✓</span>
+            </button>
+            <button class="settings-choice settings-choice--with-thumb" id="previousWallpaperSource" data-wallpaper-source="previous" disabled>
+              <span class="wallpaper-source-thumb" id="previousWallpaperThumb" aria-hidden="true"></span>
+              <span class="settings-choice-main">
+                <span class="settings-choice-title">使用上一次的壁纸</span>
+                <span class="settings-choice-desc">暂无上一次壁纸。</span>
+              </span>
+              <span class="settings-choice-check">✓</span>
+            </button>
+          </div>
+        </div>
+        <input id="wallpaperUploadInput" type="file" accept="image/*" hidden />
+        <div class="settings-section">
+          <div class="settings-label">推荐壁纸</div>
+          <div class="wallpaper-actions">
+            <button class="mini-btn" id="wallpaperRefresh" type="button">重新获取缩略图</button>
+            <span class="wallpaper-error" id="wallpaperError" role="status" aria-live="polite" hidden></span>
+          </div>
+          <div class="wallpaper-grid" id="wallpaperGrid"></div>
+          <div class="settings-privacy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>启用微软壁纸时仅请求 Bing 每日壁纸。</span>
+          </div>
+        </div>
+      </div>
+      <div class="settings-view" id="pageLayoutDetailView" hidden><div class="settings-section"><h3 class="settings-label" id="pageLayoutLabel"></h3><p class="settings-desc" id="pageLayoutDesc"></p><div class="layout-options"><button class="layout-option" type="button" data-page-layout-choice="classic" aria-pressed="true"><strong></strong><span></span></button><button class="layout-option" type="button" data-page-layout-choice="panorama" aria-pressed="false"><strong></strong><span></span></button></div><div class="list-style-form"><div class="list-style-row"><label for="panoramaColumnWidth" id="panoramaColumnLabel"></label><div class="number-stepper"><input id="panoramaColumnWidth" type="number" min="100" max="600" step="1" value="200" /></div></div></div><p class="settings-desc" id="panoramaSortHint"></p><p class="settings-desc" id="pageLayoutSaveStatus" role="status" aria-live="polite"></p></div></div>
+      <div class="settings-view" id="importExportDetailView" hidden>
+        <div class="settings-section">
+          <div class="settings-label">导入导出</div>
+          <p class="settings-desc">导出当前设置为 JSON 文件，或从本地 JSON 文件导入设置。</p>
+          <div class="settings-transfer-actions">
+            <button class="mini-btn" id="settingsExportBtn" type="button">导出设置 JSON</button>
+            <button class="mini-btn" id="settingsImportBtn" type="button">从本地导入</button>
+          </div>
+          <input id="settingsImportInput" type="file" accept="application/json,.json" hidden />
+          <p class="settings-desc settings-transfer-status" id="settingsImportStatus" role="status" aria-live="polite" hidden></p>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="drawer-foot settings-foot">
+      <span class="settings-save-status" id="settingsSaveStatus" role="status" aria-live="polite"></span>
+      <button class="btn-secondary" id="settingsReset">重置为默认值</button>
+      <button class="btn-primary" id="settingsDone">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 文件夹管理抽屉 -->
+<div class="drawer-mask" id="drawerMask" role="dialog" aria-modal="true" aria-label="选择要显示的文件夹" aria-hidden="true">
+  <div class="drawer folder-drawer">
+    <div class="drawer-head">
+      <h3>选择要显示的文件夹</h3>
+      <button class="drawer-close" id="drawerClose" aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p class="drawer-desc">打开开关让文件夹出现在左侧侧边栏，关闭则隐藏，不会删除收藏夹本身。</p>
+    <div class="drawer-toolbar">
+      <div class="drawer-top-counter" id="drawerTopCounter">已显示在侧边栏 <span class="dh-count">0</span> / 0</div>
+      <button class="drawer-bulk-row" id="drawerDisplayAll" type="button" aria-pressed="false" data-on="false">
+        <span class="drawer-bulk-info">
+          <span class="drawer-bulk-title">显示全部</span>
+          <span class="drawer-bulk-desc">打开则启用全部收藏夹，关闭则隐藏全部收藏夹。</span>
+        </span>
+        <span class="drawer-bulk-toggle" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="drawer-default-state" id="panoramaDefaultStateRow" hidden>
+      <label id="panoramaDefaultStateLabel" for="panoramaDefaultState">首页卡片默认状态</label>
+      <select id="panoramaDefaultState" data-custom-select aria-describedby="panoramaDefaultStateHint panoramaDefaultStatus">
+        <option value="expanded">默认展开</option>
+        <option value="collapsed">默认收起</option>
+      </select>
+      <p id="panoramaDefaultStateHint">切换后应用到所有首页卡片；之后会记住手动展开或收起的状态。</p>
+      <p id="panoramaDefaultStatus" class="drawer-default-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="drawer-list" id="drawerList">
+      <!-- 由 JS 渲染 -->
+    </div>
+    <div class="drawer-foot">
+      <span id="drawerCounter">已显示 6 / 8 个</span>
+      <button class="btn-primary" id="drawerDone">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="trovetab.js"></script>
+
+</body>
+</html>
